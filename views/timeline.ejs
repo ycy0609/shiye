@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾页 - 发现新鲜事儿</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+    
+    /* 顶部导航 */
+    .navbar {
+      background: white;
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .navbar-user {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .navbar-user a {
+      color: #667eea;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .navbar-user .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .btn-logout {
+      padding: 6px 14px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      color: #666;
+      transition: all 0.3s;
+    }
+    .btn-logout:hover { border-color: #999; color: #333; }
+
+    /* 主容器 */
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 15px;
+    }
+
+    /* 发布框 */
+    .post-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .post-box textarea {
+      width: 100%;
+      min-height: 80px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      resize: vertical;
+      font-family: inherit;
+      color: #333;
+      line-height: 1.6;
+    }
+    .post-box textarea::placeholder { color: #bbb; }
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .media-buttons { display: flex; gap: 10px; }
+    .media-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      background: #f8f8f8;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+      transition: background 0.3s;
+    }
+    .media-btn:hover { background: #eee; }
+    .media-btn input { display: none; }
+    .btn-post {
+      padding: 8px 28px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .btn-post:hover { transform: scale(1.03); opacity: 0.9; }
+    .preview-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px;
+    }
+    .preview-item {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+    .preview-item img, .preview-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .preview-item .remove-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      background: #ff4444;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 帖子卡片 */
+    .post-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+    .post-card:hover { transform: translateY(-1px); }
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .post-header .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .post-user-info { flex: 1; }
+    .post-username {
+      font-weight: 600;
+      font-size: 15px;
+      color: #333;
+      text-decoration: none;
+    }
+    .post-username:hover { color: #667eea; }
+    .post-meta {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+    .post-content {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #333;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .post-media {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .post-media.grid-1 { grid-template-columns: 1fr; }
+    .post-media.grid-2 { grid-template-columns: 1fr 1fr; }
+    .post-media.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .post-media.grid-4plus { grid-template-columns: 1fr 1fr 1fr; }
+    .post-media img, .post-media video {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .post-media.grid-2 img, .post-media.grid-2 video { max-height: 250px; }
+    .post-media.grid-3 img, .post-media.grid-3 video,
+    .post-media.grid-4plus img, .post-media.grid-4plus video { max-height: 180px; }
+    .post-time {
+      font-size: 12px;
+      color: #bbb;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 15px; }
+    .empty-state p { font-size: 15px; }
+
+    /* 加载更多 */
+    .load-more {
+      text-align: center;
+      padding: 20px;
+    }
+    .load-more button {
+      padding: 10px 40px;
+      background: white;
+      border: 2px solid #667eea;
+      border-radius: 25px;
+      color: #667eea;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .load-more button:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    /* 视频播放 */
+    .post-media video { max-width: 100%; }
+
+    @media (max-width: 640px) {
+      .main-container { padding: 10px 8px; }
+      .post-box { padding: 15px; }
+      .post-card { padding: 15px; }
+      .navbar { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <nav class="navbar">
+    <div class="navbar-brand">拾页</div>
+    <div class="navbar-user">
+      <a href="/profile/<%= currentUser.username %>">
+        <img src="<%= currentUser.avatar || '/uploads/default-avatar.svg' %>" class="avatar-sm" alt="我的头像">
+      </a>
+      <span style="font-size:14px; color:#333;"><%= currentUser.username %></span>
+      <button class="btn-logout" onclick="location.href='/logout'">退出</button>
+    </div>
+  </nav>
+
+  <div class="main-container">
+    <!-- 发布框 -->
+    <div class="post-box">
+      <form id="postForm">
+        <textarea name="content" placeholder="分享你的新鲜事儿..." id="postContent"></textarea>
+        <div class="preview-area" id="previewArea"></div>
+        <div class="post-actions">
+          <div class="media-buttons">
+            <label class="media-btn" id="imgBtn">
+              📷 图片
+              <input type="file" accept="image/*" multiple id="imageInput" style="display:none">
+            </label>
+            <label class="media-btn" id="vidBtn">
+              🎬 视频
+              <input type="file" accept="video/*" multiple id="videoInput" style="display:none">
+            </label>
+          </div>
+          <button type="submit" class="btn-post">发布</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 帖子列表 -->
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(function(post) { %>
+        <div class="post-card">
+          <div class="post-header">
+            <a href="/profile/<%= post.username %>">
+              <img src="<%= post.avatar || '/uploads/default-avatar.svg' %>" class="avatar" alt="头像">
+            </a>
+            <div class="post-user-info">
+              <a href="/profile/<%= post.username %>" class="post-username"><%= post.username %></a>
+              <div class="post-meta">
+                <%= post.gender ? post.gender + ' · ' : '' %><%= post.location || '' %>
+              </div>
+            </div>
+          </div>
+          <% if (post.content) { %>
+            <div class="post-content"><%= post.content %></div>
+          <% } %>
+          <% if (post.media_urls && post.media_urls.length > 0) { %>
+            <div class="post-media grid-<%= Math.min(post.media_urls.length, 3) %>">
+              <% post.media_urls.forEach(function(url) { %>
+                <% if (post.media_type === 'video') { %>
+                  <video src="<%= url %>" controls preload="metadata" style="max-height:400px;width:100%;border-radius:8px;"></video>
+                <% } else { %>
+                  <img src="<%= url %>" alt="图片" onclick="window.open(this.src)" style="cursor:pointer;">
+                <% } %>
+              <% }); %>
+            </div>
+          <% } %>
+          <div class="post-time"><%= formatTime(post.created_at) %></div>
+        </div>
+      <% }); %>
+
+      <% if (hasMore) { %>
+        <div class="load-more">
+          <button onclick="loadMore()">加载更多</button>
+        </div>
+      <% } %>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <p>还没有人分享新鲜事儿<br>来发布第一条吧！</p>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    // selectedFiles: 存储所有待上传的文件对象
+    let selectedFiles = [];
+
+    // 点击按钮 → 触发隐藏的 file input
+    document.getElementById('imgBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('imageInput').click();
+    });
+    document.getElementById('vidBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('videoInput').click();
+    });
+
+    // 图片选择
+    document.getElementById('imageInput').addEventListener('change', function() {
+      addFiles(this.files);
+      this.value = '';
+    });
+
+    // 视频选择
+    document.getElementById('videoInput').addEventListener('change', function() {
+      addFiles(this.files);
+      this.value = '';
+    });
+
+    function addFiles(fileList) {
+      for (const file of fileList) {
+        if (selectedFiles.length >= 9) break;
+        selectedFiles.push(file);
+      }
+      renderPreviews();
+    }
+
+    function renderPreviews() {
+      const area = document.getElementById('previewArea');
+      area.innerHTML = '';
+      selectedFiles.forEach((file, index) => {
+        const url = URL.createObjectURL(file);
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+
+        if (file.type.startsWith('video/')) {
+          item.innerHTML = `
+            <video src="${url}"></video>
+            <button type="button" class="remove-btn" data-index="${index}">×</button>
+          `;
+        } else {
+          item.innerHTML = `
+            <img src="${url}">
+            <button type="button" class="remove-btn" data-index="${index}">×</button>
+          `;
+        }
+        area.appendChild(item);
+      });
+
+      // 绑定删除按钮
+      document.querySelectorAll('.preview-item .remove-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const idx = parseInt(this.dataset.index);
+          selectedFiles.splice(idx, 1);
+          renderPreviews();
+        });
+      });
+    }
+
+    // 提交表单：用 FormData 手动上传
+    document.getElementById('postForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const content = document.getElementById('postContent').value.trim();
+      if (!content && selectedFiles.length === 0) {
+        alert('请输入内容或选择媒体文件');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('content', content);
+      selectedFiles.forEach(file => {
+        formData.append('media', file);
+      });
+
+      const btn = this.querySelector('.btn-post');
+      btn.textContent = '发布中...';
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/post', {
+          method: 'POST',
+          body: formData,
+          credentials: 'same-origin'
+        });
+        if (resp.ok) {
+          // 刷新页面显示新帖子
+          window.location.reload();
+        } else {
+          alert('发布失败，请重试');
+          btn.textContent = '发布';
+          btn.disabled = false;
+        }
+      } catch(err) {
+        alert('发布失败：' + err.message);
+        btn.textContent = '发布';
+        btn.disabled = false;
+      }
+    });
+
+    function formatTime(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = (now - date) / 1000;
+      if (diff < 60) return '刚刚';
+      if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+      if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+      if (diff < 604800) return Math.floor(diff / 86400) + '天前';
+      return date.toLocaleDateString('zh-CN');
+    }
+
+    let currentPage = <%= page || 1 %>;
+    function loadMore() {
+      currentPage++;
+      window.location.href = '/timeline?page=' + currentPage;
+    }
+  </script>
+</body>
+</html>

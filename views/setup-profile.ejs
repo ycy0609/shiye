@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾页 - 完善资料</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 450px;
+      max-width: 95%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .logo { text-align: center; margin-bottom: 30px; }
+    .logo h1 {
+      font-size: 32px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo p { color: #999; font-size: 14px; margin-top: 5px; }
+    .avatar-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .avatar-preview {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #e0e0e0;
+      margin-bottom: 15px;
+    }
+    .avatar-upload {
+      display: inline-block;
+      padding: 8px 20px;
+      background: #f0f0f0;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+      transition: background 0.3s;
+    }
+    .avatar-upload:hover { background: #e0e0e0; }
+    .avatar-upload input { display: none; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.3s;
+      background: white;
+    }
+    .form-group select:focus, .form-group input:focus { border-color: #667eea; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+    }
+    .skip-link {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .skip-link a {
+      color: #999;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .skip-link a:hover { color: #667eea; }
+    .error {
+      background: #ffebee;
+      color: #c62828;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <h1>拾页</h1>
+      <p>完善你的个人资料</p>
+    </div>
+    <% if (error) { %>
+      <div class="error"><%= error %></div>
+    <% } %>
+    <form method="POST" action="/setup-profile" enctype="multipart/form-data">
+      <div class="avatar-section">
+        <img src="<%= user.avatar || '/uploads/default-avatar.svg' %>" alt="头像" class="avatar-preview" id="avatarPreview">
+        <label class="avatar-upload">
+          📷 上传头像
+          <input type="file" name="avatar" accept="image/*" onchange="previewAvatar(event)">
+        </label>
+      </div>
+      <div class="form-group">
+        <label>性别</label>
+        <select name="gender">
+          <option value="">请选择</option>
+          <option value="男" <%= user.gender === '男' ? 'selected' : '' %>>男</option>
+          <option value="女" <%= user.gender === '女' ? 'selected' : '' %>>女</option>
+          <option value="其他" <%= user.gender === '其他' ? 'selected' : '' %>>其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>地区</label>
+        <input type="text" name="location" value="<%= user.location || '' %>" placeholder="请输入你所在的城市">
+      </div>
+      <button type="submit" class="btn">保存并进入</button>
+    </form>
+    <div class="skip-link">
+      <a href="/timeline">跳过，直接进入 →</a>
+    </div>
+  </div>
+  <script>
+    function previewAvatar(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('avatarPreview').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  </script>
+</body>
+</html>

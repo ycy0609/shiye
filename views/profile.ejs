@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= profileUser.username %> - 拾页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+    
+    /* 顶部导航 */
+    .navbar {
+      background: white;
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+    .navbar-user { display: flex; align-items: center; gap: 15px; }
+    .navbar-user a { color: #667eea; text-decoration: none; font-size: 14px; }
+    .avatar-sm { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; cursor: pointer; }
+    .btn-logout {
+      padding: 6px 14px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      color: #666;
+    }
+
+    /* 个人资料头部 */
+    .profile-header {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      margin: 20px auto;
+      max-width: 680px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .profile-header .avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #f0f0f0;
+      margin-bottom: 15px;
+    }
+    .profile-header .username {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .profile-header .user-meta {
+      font-size: 14px;
+      color: #999;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .profile-header .user-meta span { display: inline-flex; align-items: center; gap: 4px; }
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .stat-item { text-align: center; }
+    .stat-number { font-size: 20px; font-weight: 700; color: #333; }
+    .stat-label { font-size: 12px; color: #999; margin-top: 2px; }
+
+    /* 帖子列表 */
+    .main-container { max-width: 680px; margin: 0 auto; padding: 0 15px 20px; }
+
+    .post-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .post-header .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+    .post-username { font-weight: 600; font-size: 15px; color: #333; text-decoration: none; }
+    .post-content {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #333;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .post-media {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .post-media img, .post-media video {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .post-time { font-size: 12px; color: #bbb; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 15px; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 20px 0 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+      display: inline-block;
+    }
+
+    @media (max-width: 640px) {
+      .profile-header { padding: 20px 15px; margin: 10px; }
+      .main-container { padding: 0 8px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand" onclick="location.href='/timeline'">拾页</div>
+    <div class="navbar-user">
+      <a href="/timeline">首页</a>
+      <img src="<%= currentUser.avatar || '/uploads/default-avatar.svg' %>" class="avatar-sm" onclick="location.href='/profile/<%= currentUser.username %>'" alt="我的头像">
+      <button class="btn-logout" onclick="location.href='/logout'">退出</button>
+    </div>
+  </nav>
+
+  <div class="profile-header">
+    <img src="<%= profileUser.avatar || '/uploads/default-avatar.svg' %>" class="avatar" alt="头像">
+    <div class="username"><%= profileUser.username %></div>
+    <div class="user-meta">
+      <% if (profileUser.gender) { %><span>👤 <%= profileUser.gender %></span><% } %>
+      <% if (profileUser.location) { %><span>📍 <%= profileUser.location %></span><% } %>
+      <span>📅 加入于 <%= new Date(profileUser.created_at).toLocaleDateString('zh-CN') %></span>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-item">
+        <div class="stat-number"><%= posts ? posts.length : 0 %></div>
+        <div class="stat-label">条分享</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="section-title">TA 的分享</div>
+
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(function(post) { %>
+        <div class="post-card">
+          <div class="post-header">
+            <img src="<%= profileUser.avatar || '/uploads/default-avatar.svg' %>" class="avatar" alt="头像">
+            <div>
+              <a href="/profile/<%= profileUser.username %>" class="post-username"><%= profileUser.username %></a>
+            </div>
+          </div>
+          <% if (post.content) { %>
+            <div class="post-content"><%= post.content %></div>
+          <% } %>
+          <% if (post.media_urls && post.media_urls.length > 0) { %>
+            <div class="post-media">
+              <% post.media_urls.forEach(function(url) { %>
+                <% if (post.media_type === 'video') { %>
+                  <video src="<%= url %>" controls preload="metadata" style="max-width:100%;border-radius:8px;"></video>
+                <% } else { %>
+                  <img src="<%= url %>" alt="图片" onclick="window.open(this.src)">
+                <% } %>
+              <% }); %>
+            </div>
+          <% } %>
+          <div class="post-time"><%= formatTime(post.created_at) %></div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>还没有分享任何内容</p>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    function formatTime(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = (now - date) / 1000;
+      if (diff < 60) return '刚刚';
+      if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+      if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+      if (diff < 604800) return Math.floor(diff / 86400) + '天前';
+      return date.toLocaleDateString('zh-CN');
+    }
+  </script>
+</body>
+</html>
